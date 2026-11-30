@@ -40,7 +40,7 @@ workflows:
         - 'flatt-security/setup-takumi-guard-npm@14f07d0cbc739b42a1b7c70a04c2b84cd1318ddd'
         - 'google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093'
         - 'google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db'
-        - 'kesin11/actions-timeline@460b1f8a750077029ad3589824d371b200e91dcf'
+        - 'kesin11/actions-timeline@d547cc51bd6e8016ac50219eeb29a9eb385a2546'
     '.github/workflows/remove_app_engine_versions.yml':
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
         - 'actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3'
@@ -217,9 +217,9 @@ dependencies:
         commit: 'sha1-aa5489c8933f4cc7a4f7d45035b3b1440c9c10db'
         owner_id: 71461757
         repo_id: 219865964
-    'kesin11/actions-timeline@460b1f8a750077029ad3589824d371b200e91dcf':
-        ref: 'v3.2.1'
-        commit: 'sha1-460b1f8a750077029ad3589824d371b200e91dcf'
+    'kesin11/actions-timeline@d547cc51bd6e8016ac50219eeb29a9eb385a2546':
+        ref: 'v4.0.0'
+        commit: 'sha1-d547cc51bd6e8016ac50219eeb29a9eb385a2546'
         owner_id: 1324862
         repo_id: 681708168
     'super-linter/super-linter@2da136927bd4a73596db63044b504547c62cb854':
