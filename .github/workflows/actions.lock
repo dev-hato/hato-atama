@@ -29,7 +29,7 @@ workflows:
         - 'actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1'
         - 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9'
         - 'browser-actions/setup-firefox@0bc507ddf224827e3b1af68e014d5e42ab93e795'
-        - 'dev-hato/actions-diff-pr-management@474e401b8a7df75f1c804a60aa987140c1e0548c'
+        - 'dev-hato/actions-diff-pr-management@b957ca856b3a29dd65b6cd3c932be45ad297f442'
         - 'dev-hato/actions-update-dockle@96ef4defca3dd8e2ff22c9734bfb26e6094b22d2'
         - 'docker/bake-action@59cb1203cd42bcefd40a1b6d73b589e48c86040e'
         - 'docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550'
@@ -52,7 +52,7 @@ workflows:
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
         - 'actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5'
         - 'actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1'
-        - 'dev-hato/actions-diff-pr-management@474e401b8a7df75f1c804a60aa987140c1e0548c'
+        - 'dev-hato/actions-diff-pr-management@b957ca856b3a29dd65b6cd3c932be45ad297f442'
         - 'flatt-security/setup-takumi-guard-golang@02545d3425218766aac4dca114dcc3f6eaa0df4a'
         - 'flatt-security/setup-takumi-guard-npm@14f07d0cbc739b42a1b7c70a04c2b84cd1318ddd'
     '.github/workflows/super-linter.yml':
@@ -66,7 +66,7 @@ workflows:
     '.github/workflows/update-actions-lock.yml':
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
         - 'actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc'
-        - 'dev-hato/actions-diff-pr-management@474e401b8a7df75f1c804a60aa987140c1e0548c'
+        - 'dev-hato/actions-diff-pr-management@b957ca856b3a29dd65b6cd3c932be45ad297f442'
     '.github/workflows/update-gitleaks.yml':
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
         - 'actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1'
@@ -134,6 +134,13 @@ dependencies:
     'dev-hato/actions-diff-pr-management@474e401b8a7df75f1c804a60aa987140c1e0548c':
         ref: 'v2.5.0'
         commit: 'sha1-474e401b8a7df75f1c804a60aa987140c1e0548c'
+        owner_id: 68012105
+        repo_id: 350720117
+        uses:
+            - 'actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3'
+    'dev-hato/actions-diff-pr-management@b957ca856b3a29dd65b6cd3c932be45ad297f442':
+        ref: 'v2.6.0'
+        commit: 'sha1-b957ca856b3a29dd65b6cd3c932be45ad297f442'
         owner_id: 68012105
         repo_id: 350720117
         uses:
