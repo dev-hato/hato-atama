@@ -13,7 +13,6 @@ jobs:
     permissions:
       contents: read
       packages: read
-      pull-requests: write
       statuses: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -34,6 +33,9 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           LINTER_RULES_PATH: .
+          # PRへのコメントに必要なpull-requests: writeを渡さないよう、結果はジョブのサマリーに出す
+          ENABLE_GITHUB_PULL_REQUEST_SUMMARY_COMMENT: false
+          ENABLE_GITHUB_ACTIONS_STEP_SUMMARY: true
           # Go modulesを使っているため、こちらはfalseにする
           VALIDATE_GO: false
           # Super-Linterに同梱のgolangci-lintのGoのバージョンに依存しないよう、golangci-lintジョブで検査する
