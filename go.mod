@@ -5,7 +5,7 @@ go 1.27.5
 require (
 	cloud.google.com/go/datastore v1.28.1
 	github.com/go-playground/validator/v10 v10.30.6
-	github.com/labstack/echo/v5 v5.4.7
+	github.com/labstack/echo/v5 v5.5.0
 )
 
 require (
