@@ -1,7 +1,7 @@
 ---
 services:
   gcloud_datastore:
-    image: gcr.io/google.com/cloudsdktool/google-cloud-cli:596.0.0-emulators@sha256:b5b53e545ff480accb4b1178151ae80c3e4c43420242bf5721b9048cac96a5d1
+    image: gcr.io/google.com/cloudsdktool/google-cloud-cli:596.0.2-emulators@sha256:a3c59aaecf004bc3f1d17fa32e2603480b443357886350aed6a7089ee9a6f836
     init: true
     security_opt:
       - no-new-privileges:true
