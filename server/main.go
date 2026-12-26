@@ -25,8 +25,6 @@ var (
 	envName  string
 )
 
-const databaseErrMessage = "database error"
-
 // errTooManyCount 指定されたURLを取り出すことができる数が上限を超えている
 var errTooManyCount = errors.New("count exceeds the limit")
 
@@ -236,10 +234,9 @@ func getDataStoreKey(hash string) *datastore.Key {
 	return hashKeyKey
 }
 
-// databaseErrResponse Datastoreのエラー詳細はログにだけ残し、利用者には共通のメッセージを返す
 func databaseErrResponse(c *echo.Context, err error) error {
 	c.Logger().Error(err.Error())
-	return c.JSON(http.StatusInternalServerError, RetJSONType{Status: false, Message: databaseErrMessage, HashKey: nil})
+	return c.JSON(http.StatusInternalServerError, RetJSONType{Status: false, Message: "database error", HashKey: nil})
 }
 
 // bindErrResponse 入力データを取り出せなかったときのレスポンスを返す
@@ -296,7 +293,8 @@ func createShortURL(c *echo.Context) (err error) {
 		key, hashKey, err = getKey(*inputData.WantedShortURL, tx)
 		if err != nil {
 			return databaseErrResponse(c, err)
-		} else if hashKey == "" { // 希望するURLが存在してしまったので、登録できなかった
+		}
+		if hashKey == "" { // 希望するURLが存在してしまったので、登録できなかった
 			message := "No usable key: " + *inputData.WantedShortURL
 			c.Logger().Error(message)
 			return c.JSON(http.StatusInternalServerError, RetJSONType{Status: false, Message: message, HashKey: nil})
@@ -342,7 +340,6 @@ func getLink(c *echo.Context) (err error) {
 			return c.JSON(http.StatusNotFound, RetJSONType{Status: false, Message: "not found", HashKey: nil})
 		}
 
-		// その他のエラー
 		return databaseErrResponse(c, err)
 	}
 

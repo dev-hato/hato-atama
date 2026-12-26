@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"maps"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -262,7 +263,7 @@ func TestDatabaseErrResponseHidesInternalDetail(t *testing.T) {
 		t.Fatalf("json.Unmarshal() error = %v", err)
 	}
 
-	if len(body) != 2 || body["status"] != "error" || body["message"] != "database error" {
+	if !maps.Equal(body, map[string]string{"status": "error", "message": "database error"}) {
 		t.Fatalf("unexpected error response: %v", body)
 	}
 }
