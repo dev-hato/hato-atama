@@ -1,70 +1,72 @@
 # hato-atama
 
-## サービス概要
+[hato-atama](https://hato-atama.an.r.appspot.com/)は、使える回数を制限した短縮URLを発行します。
+HTTPまたはHTTPSのURLを入力し、必要に応じて短縮URLの末尾を英数字で指定して「変換」を押します。
 
-- 使い捨てURL短縮サービス
+画面から作成したリンクは3回まで使えます。4回目以降は404を返します。
+リンクのプレビューなど、自動アクセスでも転送されると1回分を消費します。
 
-## URL
+## 使用回数を指定する
 
-<https://hato-atama.an.r.appspot.com/>
-
-## 想定している流れ
-
-- 入力欄にURLを入力するとシステム側で短縮URLを発行する。
-- 発行した短縮URLは3回使用したら使用不可になる。なお、使用可能回数は短縮URL発行時に変更可能。
-
-## 開発環境
-
-### 設定
-
-<https://pre-commit.com/>の手順に従って`pre-commit`をインストールする。  
-これにより、[.pre-commit-config.yaml](.pre-commit-config.yaml)の設定に基づいて、コミット時にクレデンシャルが含まれていないかの検査が行われるようになる。
-
-リポジトリ直下の`.env`にDocker Composeで使うポートを定義している。既定値ではフロントエンドが`http://localhost:8080/`、サーバーが`http://localhost:8082/`で起動する。
-
-### 立ち上げ
-
-#### 編集するとhot reloadが走る、開発に適したバージョン
+回数を変えるときは、[API](server/main.go)に直接リクエストします。
+次の例では、ローカル環境で1回だけ使えるリンクを作成します。
 
 ```sh
-export TAG_NAME=`git symbolic-ref --short HEAD | sed -e "s:/:-:g" | sed -e "s/^master$/latest/g"`
-docker compose -f compose.yml -f dev.base.compose.yml -f dev.compose.yml build
-docker compose -f compose.yml -f dev.base.compose.yml -f dev.compose.yml watch
+curl -H 'Content-Type: application/json' \
+  -d '{"url":"https://example.com/","count":1}' \
+  http://localhost:8082/api/create
 ```
 
-#### 限りなく本番のapp engineに近い設定で動くバージョン
+成功すると、HTTP 201で返るJSONの`hash`に短縮キーが入ります。
+`http://localhost:8082/l/<短縮キー>`を開くと、残り回数を減らしてから転送します。
+`count`を省略するか0以下にすると既定の回数を使います。[上限](server/settings/settings.go)を超えると発行できません。
+
+## ローカルで動かす
+
+リポジトリのルートでDocker Composeを実行します。
+開発中はGoサーバーとElmの変更を自動で反映できます。
 
 ```sh
-TAG_NAME=`git symbolic-ref --short HEAD | sed -e "s:/:-:g" | sed -e "s/^master$/latest/g"` docker compose -f compose.yml -f staging.compose.yml up --build
+docker compose -f compose.yml -f dev.base.compose.yml -f dev.compose.yml up --build --watch
 ```
 
-### ローカル検証
-
-Goのテストは次のコマンドで実行する。
+App Engine向けのビルドをローカルで確認するときは、代わりに次を実行します。
 
 ```sh
-go test ./...
+docker compose -f compose.yml -f staging.compose.yml up --build
 ```
 
-フロントエンドの本番ビルドは次のコマンドで確認する。
+いずれも[Datastoreエミュレーター](gcp/datastore/README.md)を使用します。
+[.env](.env)の既定値では、画面は`http://localhost:8080/`、APIは`http://localhost:8082/`です。
+イメージをブランチごとに分ける場合は、起動前に`TAG_NAME`を設定します。
+既定値は`latest`です。
 
 ```sh
-npm --prefix frontend ci
-npm --prefix frontend run build
+export TAG_NAME="$(git branch --show-current | sed 's:/:-:g;s/^master$/latest/')"
 ```
 
-### Node.jsの更新
+## 変更を検証する
 
-Node.jsは、[frontend/Dockerfile](frontend/Dockerfile)の`base`ステージで使うDockerイメージを基準にする。Dockerイメージを更新すると、`release`の`update-package`が実コンテナからNode.jsの版を取得する。取得した版をルート・`frontend`・`test/e2e`の`.node-version`と`engines.node`へ反映する。`engines.node`には、Dependabotの実行環境用に許容している版も含める。
+コミット前の認証情報の検査には、[pre-commit](https://pre-commit.com/)を導入し、ルートで`pre-commit install`を実行します。
 
-同期後に`npm install`でlockfileを更新し、差分があれば`actions-diff-pr-management`で元のPR向けの修正PRを作成する。修正PRを元のブランチへマージしてから、Dockerイメージの更新PRを取り込む。
+Goのテストは`go test ./...`で実行します。
+フロントエンドは`npm --prefix frontend ci`の後に`npm --prefix frontend run build`で本番用にビルドします。
+短縮URLの発行から利用回数の上限までを確認するには、[Cypressの実行手順](test/e2e/README.md)を参照してください。
 
-Node.jsの設定だけを先に更新することを防ぐため、RenovateとDependabotの個別更新から除外している。基準となるDockerイメージの更新は、RenovateとDependabotで継続する。
+## 依存関係を更新する
 
-### lint依存の更新
+[release](.github/workflows/release.yml)の`update-package`ジョブが各設定とロックファイルを同期します。
+差分があれば`actions-diff-pr-management`が修正PRを作成します。
+先に修正PRを元のブランチへマージし、同期後のCIを確認してから元のPRを取り込みます。
 
-ESLint、textlintとそのプラグイン・ルールは、RenovateとDependabotの個別更新から除外している。Super-Linterに同梱されるパッケージは同梱版に揃え、追加のプラグイン・ルールは同梱ツールに対応する安定版を選ぶ。追加パッケージの更新は、同梱ツールのバージョンが変わったとき、または現在の依存関係が対応範囲を外れたときに行う。Git参照で指定したルールは、その参照を維持する。
+**Node.js** は[frontend/Dockerfile](frontend/Dockerfile)の`base`ステージが基準です。
+実コンテナのバージョンをルート、`frontend`、`test/e2e`の`.node-version`と`engines.node`に反映します。
+`engines.node`ではDependabotの実行環境も許可します。Node.jsの設定だけが先に変わらないよう、RenovateとDependabotでは基準のDockerイメージを更新します。
 
-`release`の`update-package`がバージョンとlockfileを更新し、`actions-diff-pr-management`で修正PRを作成する。修正PRを元のPRのブランチへマージすると、元のPRでも同期済みの状態でCIが実行される。Gitleaksは既存の`update-gitleaks`が同じ流れでSuper-Linterの同梱版に同期する。
+**Elm** は[frontend/package.json](frontend/package.json)の`elm`からコンパイラのバージョンを取り出し、[elm.json](frontend/elm.json)に反映します。
 
-Go本体はサーバーのDockerイメージとApp Engineを基準に管理する。
+**ESLintとtextlint** は、プラグインやルールを含めて個別の自動更新から除外しています。
+Super-Linterに同梱されるものは同梱版に合わせます。それ以外は同梱版の変更時や互換性が失われたときに対応する安定版を選び、Git参照は維持します。
+Gitleaksは[update-gitleaks](.github/workflows/update-gitleaks.yml)で同梱版に合わせます。
+
+**Go** は[サーバーのDockerイメージ](server/Dockerfile)と[App Engineの設定](app.yaml)を基準に管理します。
