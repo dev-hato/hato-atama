@@ -36,7 +36,7 @@ workflows:
         - 'browser-actions/setup-firefox@0bc507ddf224827e3b1af68e014d5e42ab93e795'
         - 'cicd-sensor/cicd-sensor-action@2bc31a18949a77cd5f5bd452f24f00fbb507cdf6'
         - 'dev-hato/actions-diff-pr-management@b957ca856b3a29dd65b6cd3c932be45ad297f442'
-        - 'dev-hato/actions-update-dockle@b3987ccbd9c4e8f6171a82fc8262055da5204234'
+        - 'dev-hato/actions-update-dockle@3aea2546b6c889dde68b5f58842a089eaadcc3b1'
         - 'docker/bake-action@59cb1203cd42bcefd40a1b6d73b589e48c86040e'
         - 'docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550'
         - 'docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069'
@@ -161,9 +161,9 @@ dependencies:
         repo_id: 515961063
         uses:
             - 'dev-hato/actions-diff-pr-management@b957ca856b3a29dd65b6cd3c932be45ad297f442'
-    'dev-hato/actions-update-dockle@b3987ccbd9c4e8f6171a82fc8262055da5204234':
-        ref: 'v0.0.153'
-        commit: 'sha1-b3987ccbd9c4e8f6171a82fc8262055da5204234'
+    'dev-hato/actions-update-dockle@3aea2546b6c889dde68b5f58842a089eaadcc3b1':
+        ref: 'v0.0.154'
+        commit: 'sha1-3aea2546b6c889dde68b5f58842a089eaadcc3b1'
         owner_id: 68012105
         repo_id: 517688930
         uses:
