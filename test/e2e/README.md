@@ -10,7 +10,6 @@ npm test -- --expose API_HOST=http://localhost:8080/ --browser electron
 ```
 
 [基本テスト](cypress/e2e/mini/mini_spec.cy.js)では、画面から短縮URLを作り、3回は転送先で200を、4回目は404を受け取ることを確認します。
-このテストは実際にリンクを発行して回数を消費します。
 
 ## CIの実行範囲
 
