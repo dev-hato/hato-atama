@@ -1,4 +1,3 @@
-const HtmlWebpackPlugin = require("html-webpack-plugin");
 const CopyPlugin = require("copy-webpack-plugin");
 const path = require("node:path");
 const elmWatch = require("./elm-watch.json");
@@ -14,15 +13,16 @@ if (!process.env.WEBPACK_SERVE) {
 }
 
 module.exports = {
+  // webpack 組み込みの HTML 対応を使い、src/index.html が参照するスクリプトをバンドルする。
+  entry: { index: "./src/index.html" },
   output: {
     path: path.resolve(__dirname, "dist"),
     filename: "index.[contenthash].js",
+    // 配信側が index.html を固定名で参照するため、ハッシュを付けない。
+    htmlFilename: "[name].html",
     clean: true,
   },
-  plugins: [
-    new CopyPlugin({ patterns: copyPatterns }),
-    new HtmlWebpackPlugin({ template: "./src/index.html" }),
-  ],
+  plugins: [new CopyPlugin({ patterns: copyPatterns })],
   devServer: {
     port: process.env.FRONTEND_PORT,
     host: "0.0.0.0",
