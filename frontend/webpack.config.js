@@ -6,20 +6,20 @@ const elmWatch = require("./elm-watch.json");
 // 本番ビルド時のみ CopyPlugin で dist/ にコピーする。
 // 開発時にコピーすると elm-watch の再コンパイルが webpack のリビルドとフルリロードを誘発し、
 // elm-watch の状態保持ホットリロードが効かなくなる。
-const copyPatterns = [
-  { from: "public/", to: "." },
-  { from: "src/index.html", to: "index.html" },
-];
+const copyPatterns = [{ from: "public/", to: "." }];
 
 if (!process.env.WEBPACK_SERVE) {
   copyPatterns.push({ from: elmWatch.targets.main.output, to: "elm.js" });
 }
 
 module.exports = {
+  // webpack 組み込みの HTML 対応を使い、src/index.html が参照するスクリプトをバンドルする。
+  entry: { index: "./src/index.html" },
   output: {
     path: path.resolve(__dirname, "dist"),
-    // src/index.html の <script> から固定のパスで読み込むため、ハッシュを付けない。
-    filename: "index.js",
+    filename: "index.[contenthash].js",
+    // 配信側が index.html を固定名で参照するため、ハッシュを付けない。
+    htmlFilename: "[name].html",
     clean: true,
   },
   plugins: [new CopyPlugin({ patterns: copyPatterns })],
@@ -27,8 +27,6 @@ module.exports = {
     port: process.env.FRONTEND_PORT,
     host: "0.0.0.0",
     hot: true,
-    // CopyPlugin でコピーした HTML の変更だけではブラウザが再読み込みされないため、別途監視する。
-    watchFiles: ["src/index.html"],
     static: {
       directory: path.resolve(__dirname, "build"),
       publicPath: "/",
