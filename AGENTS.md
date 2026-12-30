@@ -1,22 +1,12 @@
 # エージェント向け作業ルール
 
-このルールはリポジトリ全体に適用する。
-
-`CLAUDE.md`、`AGENTS.md`、`.claude/rules/`はrulesyncで生成しています。
-`.github/`の`copilot-instructions.md`と`instructions/`も同様です。
-直接編集せず、`.rulesync/rules/`を編集してから`npx --no-install rulesync generate`を実行してください。
-
-## Gitの操作
-
+- AIエージェント向けのルールは、`.rulesync/rules/`を編集してから`npx --no-install rulesync generate`で生成する。生成されるファイルは直接編集しない。
+- レビューで脆弱性を見つけた場合は、公開のIssueやPRに詳細を書かず、まず報告する。
 - force pushは、PRにレビューがついていない場合に限り行ってよい。
   - rebaseやamendなどで履歴を書き換える前に、書き換えの対象に含めるリモートブランチの先端のSHAを記録する。
   - push時は、`git push --force-with-lease=<ブランチ名>:<記録したSHA>`のように、事前に記録したSHAを期待値として指定する。push直前に取得し直した先端のSHAを期待値に使わない。書き換え中に追加されたコミットを上書きしてしまうため。
   - 記録後に別の人やbotがコミットを追加して先端が変わり、pushが拒否された場合は、そこで中止する。期待値を指定しない`--force`や`--force-with-lease`で上書きしない。
 - PRにレビューがついている場合は、PRのタイムラインの時系列を崩さないよう、force pushせずに追加コミットで対応する。
-
-## IssueとPull Request
-
-- レビューで脆弱性を見つけた場合は、公開のIssueやPRに詳細を書かず、まず報告する。
 
 <!-- markdownlint-disable-file MD025 -->
 
@@ -47,6 +37,4 @@
 - 条件分岐、除外フィルタ、`continue-on-error`などで検査を省略したり、失敗を無視したりしない。
 - 例外は、ユーザーが対象の削除・無効化・移管を明示的に指示した場合に限る。バージョン更新やCI修正の依頼を、これらの変更の許可と解釈しない。
 - 通常の不具合修正や対応版への更新は、検査対象と失敗判定を維持する範囲で進めてよい。互換性不足を解消できない場合は、失敗ログと公式の対応状況を報告し、独断で迂回しない。
-
-Goは`super-linter.yml`の`golangci-lint`ジョブで検査しているため、`VALIDATE_GO`と`VALIDATE_GO_MODULES`は`false`にしています。
-この設定だけを見て、Goの検査が無効になっていると判断しないこと。`golangci-lint`ジョブも、Super-Linterの検査と同じように維持すること。
+- `golangci-lint`ジョブも、Super-Linterの検査と同じように維持する。`VALIDATE_GO`と`VALIDATE_GO_MODULES`が`false`でも、Goの検査が無効になっていると判断しない。

@@ -21,6 +21,4 @@ paths:
 - 条件分岐、除外フィルタ、`continue-on-error`などで検査を省略したり、失敗を無視したりしない。
 - 例外は、ユーザーが対象の削除・無効化・移管を明示的に指示した場合に限る。バージョン更新やCI修正の依頼を、これらの変更の許可と解釈しない。
 - 通常の不具合修正や対応版への更新は、検査対象と失敗判定を維持する範囲で進めてよい。互換性不足を解消できない場合は、失敗ログと公式の対応状況を報告し、独断で迂回しない。
-
-Goは`super-linter.yml`の`golangci-lint`ジョブで検査しているため、`VALIDATE_GO`と`VALIDATE_GO_MODULES`は`false`にしています。
-この設定だけを見て、Goの検査が無効になっていると判断しないこと。`golangci-lint`ジョブも、Super-Linterの検査と同じように維持すること。
+- `golangci-lint`ジョブも、Super-Linterの検査と同じように維持する。`VALIDATE_GO`と`VALIDATE_GO_MODULES`が`false`でも、Goの検査が無効になっていると判断しない。
