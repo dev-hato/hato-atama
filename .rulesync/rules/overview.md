@@ -9,6 +9,7 @@ description: 本リポジトリで作業する際のAIエージェント向け�
 
 # エージェント向け作業ルール
 
+- 起動・検証・依存関係の同期は`README.md`、Cypressの対象と再試行は`test/e2e/README.md`を参照する。
 - AIエージェント向けのルールは、`.rulesync/rules/`を編集してから`npx --no-install rulesync generate`で生成する。生成されるファイルは直接編集しない。
 - レビューで脆弱性を見つけた場合は、公開のIssueやPRに詳細を書かず、まず報告する。
 - force pushは、PRにレビューがついていない場合に限り行ってよい。
