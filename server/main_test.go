@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"maps"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -239,5 +240,30 @@ func TestNormalizeErrCodeHidesUnknownError(t *testing.T) {
 
 	if got := normalizeErrCode(errInternalDetail); got != errCodeInvalidParameter {
 		t.Fatalf("normalizeErrCode() = %q, want %q", got, errCodeInvalidParameter)
+	}
+}
+
+func TestDatabaseErrResponseHidesInternalDetail(t *testing.T) {
+	t.Parallel()
+
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/l/test", nil)
+	rec := httptest.NewRecorder()
+	ctx := createServer().NewContext(req, rec)
+
+	if err := databaseErrResponse(ctx, errInternalDetail); err != nil {
+		t.Fatalf("databaseErrResponse() error = %v", err)
+	}
+
+	if rec.Code != http.StatusInternalServerError {
+		t.Fatalf("status = %d, want %d", rec.Code, http.StatusInternalServerError)
+	}
+
+	var body map[string]string
+	if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil {
+		t.Fatalf("json.Unmarshal() error = %v", err)
+	}
+
+	if !maps.Equal(body, map[string]string{"status": "error", "message": "database error"}) {
+		t.Fatalf("unexpected error response: %v", body)
 	}
 }
